@@ -66,4 +66,4 @@ console.log(latest.title, readBase + latest.file);
 
 ## License
 
-Newsletter content © MeridianAlgo. Free to read and share with attribution.
+MIT, see [LICENSE](LICENSE). © MeridianAlgo.
