@@ -1,0 +1,42 @@
+# When a pull request adds or edits a draft, build its PDF and manifest entry and
+# commit them to the same pull request. Merging the pull request publishes the issue.
+name: build issue
+on:
+  pull_request:
+    paths: ["drafts/**", "build.mjs", "package-lock.json"]
+concurrency:
+  group: build-issue-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  build:
+    # Forks can't be pushed to, and shouldn't run with a write token.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE: ${{ github.event.pull_request.base.sha }}
+      BRANCH: ${{ github.head_ref }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - name: Build changed drafts
+        run: |
+          git diff --name-only --diff-filter=AMR "$BASE"...HEAD -- 'drafts/*.md' > "$RUNNER_TEMP/drafts"
+          while read -r draft; do node build.mjs "$draft" < /dev/null; done < "$RUNNER_TEMP/drafts"
+      - run: node validate.mjs
+      - name: Commit the PDF
+        run: |
+          git add issues manifest.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Build PDF"
+          git push origin "HEAD:$BRANCH"

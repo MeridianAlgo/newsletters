@@ -1,0 +1,11 @@
+{
+  "name": "newsletters",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs", "validate": "node validate.mjs" },
+  "dependencies": {
+    "@fontsource-variable/lexend": "^6.0.3",
+    "marked": "^18.4.5",
+    "pdf-lib": "^1.17.1"
+  }
+}
