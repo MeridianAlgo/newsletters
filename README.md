@@ -10,7 +10,21 @@ manifest.json      index of every issue + series metadata
 issues/            the PDFs
 thumbnails/        one cover image per series
 validate.mjs       checks the manifest against what's on disk
+drafts/            the text of each issue, from week 20 on
+build.mjs          turns a draft into its PDF and manifest entry
+WRITING.md         what goes in an issue and how it reads
 ```
+
+## Reviewing an issue
+
+Each new issue arrives as a pull request with one file in `drafts/`.
+
+1. Edit that file in the pull request. A few minutes after each edit, the PDF in
+   `issues/` is rebuilt and committed to the same pull request.
+2. Read the PDF.
+3. Merge. The issue is on the website within about five minutes.
+
+To skip a week, close the pull request.
 
 
 ## Manifest format
